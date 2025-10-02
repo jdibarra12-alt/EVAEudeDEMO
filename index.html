@@ -1,50 +1,68 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>EVA – Asistente Estudiantil (Demo)</title>
-  <link rel="stylesheet" href="styles.css" />
-</head>
-<body>
-  <div class="app">
-    <header>
-      <div class="dot"></div>
-      <h1>EVA – Asistente Estudiantil (Demo)</h1>
-      <div class="toolbar">
-        <button class="btn" id="btnNews">EUDE Noticias</button>
-        <button class="btn" id="btnClear">Limpiar chat</button>
-        <button class="btn" id="btnTheme">Tema</button>
-      </div>
-      <div class="meta">Standalone • datos mock + noticias EUDE</div>
-    </header>
-
-    <div id="layout">
-      <main id="chat"></main>
-      <aside class="side">
-        <div class="side-header">
-          <strong>Explorar EUDE</strong>
-          <span id="sideStatus" class="typing"></span>
-        </div>
-        <div class="side-body">
-          <button class="cta secondary" id="btnLoadNews">Cargar noticias</button>
-          <div class="tag">Últimos titulares de <a href="https://www.eude.es/noticias/" target="_blank" rel="noopener">eude.es/noticias</a>.</div>
-          <div id="newsList" class="list"></div>
-          <hr style="opacity:.2">
-          <div class="tag">En el chat: “noticias EUDE”, “últimas noticias”, “actualidad”.</div>
-        </div>
-      </aside>
-    </div>
-
-    <footer>
-      <div style="display:grid; gap:6px;">
-        <input id="input" type="text" placeholder="Escribe aquí… (ej. ¿Cuándo vence el ensayo de CX?)" />
-        <div id="typing" class="typing" style="display:none;">EVA está escribiendo…</div>
-      </div>
-      <button class="send" id="sendBtn">Enviar</button>
-    </footer>
-  </div>
-
-  <script src="app.js"></script>
-</body>
-</html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>EVA – Asistente Estudiantil (Demo interactivo)</title>
+<style>
+  :root{
+    --bg:#0b1220; --card:#111a2c; --text:#e7eefc; --muted:#9fb0cf;
+    --accent:#7aa2ff; --accent-2:#37d4a3; --chip:#1c2740;
+    --bubble-user:#223559; --bubble-eva:#14203a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(180deg,#0a1221,#0d1730);color:var(--text);
+       font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+       display:grid;place-items:center;min-height:100dvh;padding:16px}
+  .app{width:100%;max-width:1000px;background:var(--card);border-radius:16px;
+       border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 40px rgba(0,0,0,.35);
+       display:grid;grid-template-rows:auto 1fr auto;height:calc(100dvh - 32px);overflow:hidden}
+  header{display:flex;align-items:center;gap:10px;padding:12px 14px;
+         border-bottom:1px solid rgba(255,255,255,.08);
+         background:linear-gradient(180deg,rgba(16,24,41,.9),rgba(16,24,41,.55))}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+  h1{font-size:16px;margin:0;font-weight:800;letter-spacing:.2px}
+  .meta{margin-left:auto;font-size:12px;color:var(--muted)}
+  .toolbar{display:flex;gap:8px;margin-left:12px}
+  .btn{border:1px solid rgba(255,255,255,.12);background:transparent;color:var(--text);
+       font-weight:600;padding:8px 10px;border-radius:10px;cursor:pointer}
+  .btn:hover{border-color:var(--accent)}
+  #layout{display:grid;grid-template-columns:1fr 320px;height:100%}
+  #chat{padding:14px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+  .side{border-left:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;min-height:0}
+  .side-header{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.08);
+               display:flex;gap:8px;align-items:center}
+  .side-body{padding:12px;overflow:auto;display:grid;gap:10px}
+  .msg{display:flex;gap:10px;align-items:flex-end}
+  .msg.user{justify-content:flex-end}.msg.eva{justify-content:flex-start}
+  .bubble{max-width:74ch;padding:12px 14px;border-radius:12px;line-height:1.45;
+          border:1px solid rgba(255,255,255,.08);white-space:pre-wrap}
+  .user .bubble{background:var(--bubble-user)}
+  .eva .bubble{background:var(--bubble-eva)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .chip,[data-say],[data-say-and-send]{
+    background:var(--chip);border:1px solid rgba(255,255,255,.1);color:var(--text);
+    padding:8px 10px;border-radius:999px;font-size:12px;cursor:pointer;user-select:none
+  }
+  .chip:hover,[data-say]:hover,[data-say-and-send]:hover{transform:translateY(-1px);
+    border-color:rgba(122,162,255,.6)}
+  .card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);
+        border-radius:12px;padding:12px;margin-top:6px}
+  .card h4{margin:0 0 8px 0;font-size:14px}
+  .list{display:grid;gap:8px}
+  .row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+  .tag{font-size:11px;color:var(--muted)}
+  .cta{display:inline-flex;gap:8px;align-items:center;background:linear-gradient(180deg,#2a57ff,#2044cc);
+       border:none;color:white;padding:8px 12px;border-radius:10px;font-weight:700;cursor:pointer}
+  .cta.secondary{background:#203257;border:1px solid rgba(255,255,255,.1)}
+  footer{display:grid;grid-template-columns:1fr auto;gap:10px;padding:12px;
+         border-top:1px solid rgba(255,255,255,.08);
+         background:linear-gradient(0deg,rgba(16,24,41,.9),rgba(16,24,41,.55))}
+  input[type="text"]{background:#0f1729;border:1px solid rgba(255,255,255,.12);
+    color:var(--text);padding:12px 14px;border-radius:12px;width:100%;outline:none;font-size:14px}
+  input[type="text"]::placeholder{color:#7f8ca7}
+  input[type="text"]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(122,162,255,.15)}
+  .send{background:linear-gradient(180deg,var(--accent-2),#2aa581);border:none;color:#0a1322;
+        padding:12px 16px;border-radius:12px;font-weight:900;cursor:pointer}
+  .typing{font-size:12px;color:var(--muted);margin-left:6px}
+  @media (max-width:900px){#layout{grid-template-columns:1fr}.s
